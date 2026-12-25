@@ -1,0 +1,15 @@
+partdown 3
+part "M2 screw" {
+  material "304 stainless"
+  color "#c3c7cb"
+  bought
+  designation "M2 x {long:mm}, 3.8 mm head"
+  param long: length = 10 mm in 6..16 mm "Length"
+  sketch shank_s on xy { shank = circle(d: 1.9 mm) }
+  shank = extrude(shank_s, long, down: true)
+  sketch cab on xy { cab = circle(d: 3.8 mm) }
+  head = extrude(cab, 1.4 mm)
+  sketch groove on head.end { plus = rect(2.4 mm, 0.5 mm) + rect(0.5 mm, 2.4 mm) }
+  recess = cut(groove, depth: 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

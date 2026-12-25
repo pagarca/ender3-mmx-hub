@@ -1,0 +1,22 @@
+partdown 3
+part "MG90S servo" {
+  mass 14 g
+  color "#2c3e63"
+  bought
+  designation "MG90S 180 degree servo with its horns and screws"
+  // rough: usual MG90S sizes; they vary by a few tenths between makers
+  // Origin on the output shaft, level with the centre of the X beam; the shaft points down
+  sketch case_plan on xy(-40.8 mm) { case = rect(22.8 mm, 12.2 mm, center: [5.45 mm, 0], corner: 0.8 mm) }
+  case = extrude(case_plan, 22.8 mm)
+  sketch ear_plan on xy(-36.4 mm) { ears = rect(32.4 mm, 12.2 mm, center: [5.45 mm, 0], corner: 0.8 mm) }
+  ears = extrude(ear_plan, 2.5 mm)
+  sketch tower_plan on xy(-40.8 mm) {
+    outline = circle(d: 11.8 mm) + circle(d: 5.5 mm, center: [7.4 mm, 0])
+  }
+  tower = extrude(tower_plan, 4 mm, down: true)
+  sketch shaft_plan on xy(-44.8 mm) { shaft = circle(d: 4.8 mm) }
+  shaft = extrude(shaft_plan, 1.5 mm, down: true)
+  holes = hole(ears.bottom, at: [[-8.45 mm, 0], [19.35 mm, 0]], d: 2.1 mm)
+  color shaft.sides "#c9a54a"
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

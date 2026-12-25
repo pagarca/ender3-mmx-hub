@@ -1,0 +1,32 @@
+partdown 3
+part "Carriage and hotend" {
+  material "6061-T6"
+  color "#6b6f74"
+  bought
+  designation ""
+  // rough: plate and positions of the stock Ender; the MiniMe duct is only hinted at. Origin: nozzle axis
+  param drop: length = 24.25 mm in 20..32 mm "From the X beam to the nozzle tip"
+  let zp = -10 mm - drop
+  sketch plate_plan on xz(-13 mm) { plate = polygon([[-48.5 mm, 30 mm], [-46 mm, 32 mm], [13 mm, 32 mm], [15.5 mm, 30 mm], [15.5 mm, -15.5 mm], [-4.5 mm, -20 mm], [-4.5 mm, -30 mm], [-6.5 mm, -32 mm], [-26.5 mm, -32 mm], [-28.5 mm, -30 mm], [-28.5 mm, -20 mm], [-48.5 mm, -15.5 mm]]) }
+  plate = extrude(plate_plan, 2.5 mm)
+  sketch wheel_plan on xz(-32 mm) { wheels = circle(d: 20 mm, center: [-36.5 mm, 20.1 mm]) + circle(d: 20 mm, center: [3.5 mm, 20.1 mm]) + circle(d: 19 mm, center: [-17 mm, -19.7 mm]) }
+  wheels = extrude(wheel_plan, 10.2 mm)
+  sketch screw_plan on xz(-36 mm) { ejes = circle(d: 5 mm, center: [-36.5 mm, 20.1 mm]) + circle(d: 5 mm, center: [3.5 mm, 20.1 mm]) + circle(d: 5 mm, center: [-17 mm, -19.7 mm]) }
+  ejes = extrude(screw_plan, 28 mm)
+  sketch heatsink_plan on xy(-14 mm) { heatsink = rect(20 mm, 17.5 mm, center: [0, 1.8 mm], corner: 1 mm) }
+  heatsink = extrude(heatsink_plan, 25 mm)
+  sketch neck_plan on xy(-17 mm) { neck = circle(d: 6 mm) }
+  neck = extrude(neck_plan, 40 mm)
+  sketch block_plan on xy(zp + 7.95 mm) { block = rect(20 mm, 20 mm, center: [0, -4 mm], corner: 1 mm) }
+  block = extrude(block_plan, 10 mm)
+  sketch tip_plan on xz { tip = polygon([[0, zp], [0.6 mm, zp], [3.4 mm, zp + 3 mm], [3.4 mm, zp + 9 mm], [0, zp + 9 mm]]) }
+  tip = revolve(tip_plan, axis: y)
+  sketch fan_plan on xz(6 mm) { bezel = rect(40 mm, 40 mm, center: [0, 2 mm], corner: 3 mm) - circle(d: 37 mm, center: [0, 2 mm]) + circle(d: 15 mm, center: [0, 2 mm]) + spin(rect(38 mm, 2 mm), count: 2) }
+  fan = extrude(fan_plan, 10 mm)
+  color wheels "#1f2022"
+  color tip "#c9a24a"
+  color heatsink "#b9bec3"
+  frame nozzle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame guide = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame extruder_f = place(origin: [0.28 mm, -1.93 mm, 82.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

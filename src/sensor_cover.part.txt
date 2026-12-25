@@ -1,0 +1,18 @@
+partdown 3
+part "Sensor cover" {
+  material "PETG"
+  color "#e0692b"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param play: length = 0.2 mm in 0.1..0.4 mm "Clearance in the recess"
+  // Flush plate; the grip grooves show that it comes off
+  sketch plate_plan on xy { outline = rect(16 mm - 2 * play, 20.6 mm - 2 * play, corner: 1.8 mm) + rect(10.6 mm - 2 * play, 9 mm - 2 * play, center: [2.7 mm, -11.8 mm], corner: 1.8 mm) }
+  plate = extrude(plate_plan, 2 mm)
+  screws = hole(plate.top, at: [[0.8 mm, -13.3 mm], [1 mm, 7.5 mm]], d: 3.3 mm, countersink_d: 6 mm)
+  sketch stripes_plan on plate.top { stripes = repeat(slot(from: [-5 mm, -4 mm], to: [3 mm, -4 mm], width: 1.2 mm), at: [[0, 0], [0, 2.6 mm], [0, 5.2 mm]]) }
+  stripes = cut(stripes_plan, depth: 0.6 mm)
+  frame rear_face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame screw_a = place(origin: [0.8 mm, -13.3 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_b = place(origin: [1 mm, 7.5 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

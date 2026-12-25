@@ -1,0 +1,132 @@
+partdown 3
+part "4-to-1 hub body" {
+  material "PETG"
+  color "#8f887e"
+  // why: no supports, so no plastic is left inside the lanes
+  made by print(walls: 4, infill: 40, layer: 0.16 mm, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+
+  param channel_d: length = 3 mm in 2.5..3.2 mm "Channel; lets a swollen 2.5 mm tip through"
+  param tube_d: length = 4.15 mm in 4..4.4 mm "Seat for the 4 mm PTFE tubes"
+  param fitting_d: length = 5.2 mm in 4.9..5.5 mm "Hole the M6 fitting threads into"
+  param tilt: angle = 12 deg in 10..15 deg "Tilt of each lane"
+  param merge_z: length = 21 mm in 19..24 mm "Height at which the lanes merge"
+  param ball_d: length = 4 mm in 3.9..4.1 mm "Steel ball"
+  param ball_play: length = 0.25 mm in 0.15..0.4 mm "Ball clearance"
+  param button_z: length = -1.6 mm in -2..2.5 mm "From the button to the centre of the microswitch"
+
+  let ball_z = 16 mm
+  // why: 11.5 leaves room for a 10 mm spanner without opening the lane angle
+  param seat_r: length = 11.5 mm in 9.1..13 mm "From the axis to each fitting"
+  let long = seat_r / sin(tilt)
+  let tube_end = 3.7 mm / sin(tilt)
+  let ux = sin(tilt) * cos(45 deg)
+  let uz = cos(tilt)
+  param adjust: length = 0.9 mm in 0.5..1.2 mm "Microswitch adjustment each way"
+  let cx = 9.75 mm
+  let cz = ball_z + button_z
+
+  // Base block: houses the outlet, the ball and the microswitch
+  sketch base_plan on xy { outline = rect(31 mm, 14.6 mm, center: [6.5 mm, 0], corner: 2.5 mm) }
+  base = extrude(base_plan, 30 mm)
+  base_rim = chamfer(edges(base.top, base.sides), 1.5 mm)
+  base_foot = chamfer(edges(base.bottom, base.sides), 0.8 mm)
+
+  // Spacing taken from the CAD of the real assembly
+  param screws: length = 20 mm in 19..21 mm "Between the adapter screws"
+  param slot_play: length = 0.2 mm in 0..0.6 mm "Play each way to centre the hub"
+  // Two-eared flange that sits flat on the extruder adapter
+  sketch flange_plan on xy { ears = rect(16 mm, screws + 18 mm, corner: 4 mm) }
+  flange = extrude(flange_plan, 6 mm)
+  flange_bevel = chamfer(edges(flange.end), 0.8 mm)
+
+  // Four turrets that follow each lane's axis up to its fitting
+  frame mouth = place(origin: [ux * long, ux * long, merge_z + uz * long], z: [ux, ux, uz])
+  sketch turret_plan on mouth { disc = circle(d: 13 mm) }
+  turret = extrude(turret_plan, long - 3 mm, down: true)
+  turret_rim = chamfer(edges(turret.start), 0.8 mm)
+  turrets = spin(turret + turret_rim, count: 4, about: z)
+
+  // Thread for the PC4-M6 fitting and seat for the tube, down to near the merge
+  tap = hole(mouth, at: [0, 0], d: fitting_d, depth: 9 mm)
+  tube = hole(mouth, at: [0, 0], d: tube_d, depth: long - tube_end)
+  taps = spin(tap, count: 4, about: z)
+  tubes = spin(tube, count: 4, about: z)
+
+  // Printed lane: from the tube to the merge
+  lane = cut(along: [[0, 0, merge_z], [ux * (tube_end + 0.5 mm), ux * (tube_end + 0.5 mm), merge_z + uz * (tube_end + 0.5 mm)]], d: channel_d)
+  lanes = spin(lane, count: 4, about: z)
+
+  // why: straight common channel, the same width all the way down; a neck or an unguided gap jams the tip
+  channel = cut(along: [[0, 0, 11.9 mm], [0, 0, merge_z + 0.6 mm]], d: channel_d)
+  // Clears the peak that would hang between the four lanes, so it prints without supports
+  merge = cut(along: [[0, 0, merge_z], [0, 0, merge_z + (channel_d / 1.414 + 0.35 mm) / tan(tilt)]], d: 2 mm)
+  // why: smooth relief behind the ball, so a swollen tip moves aside instead of jamming against the microswitch
+  tip_relief = cut(along: spline([[0, 0, ball_z - 5.4 mm], [-1.1 mm, 0, ball_z], [0, 0, ball_z + 7 mm]]), d: 2.6 mm)
+  outlet = hole(base.bottom, at: [0, 0], d: channel_d, depth: 12.5 mm)
+  // The bottom mouth flares to catch the tip when unloading
+  outlet_mouth = chamfer(edges(outlet.wall, base.bottom), 0.6 mm)
+
+  // Screw holes, with a little play. Underneath, a relief so a proud insert does not tilt the hub
+  sketch fixing_plan on xy {
+    fore = slot(from: [0, -screws / 2 - slot_play], to: [0, -screws / 2 + slot_play], width: 3 mm + 2 * slot_play)
+    aft = slot(from: [0, screws / 2 - slot_play], to: [0, screws / 2 + slot_play], width: 3 mm + 2 * slot_play)
+  }
+  fixing = cut(fixing_plan)
+  sketch relief_plan on base.bottom {
+    fore = slot(from: [0, -screws / 2 - slot_play], to: [0, -screws / 2 + slot_play], width: 7 mm)
+    aft = slot(from: [0, screws / 2 - slot_play], to: [0, screws / 2 + slot_play], width: 7 mm)
+  }
+  relief = cut(relief_plan, depth: 0.8 mm)
+
+  // Room for the screw heads, which sit right against the block
+  sketch head_plan on xy(30 mm) {
+    fore = circle(d: 6.6 mm, center: [0, -screws / 2])
+    aft = circle(d: 6.6 mm, center: [0, screws / 2])
+  }
+  heads = cut(head_plan, depth: 24 mm)
+
+  // Ball guide: its end lines up with the channel axis and acts as a stop, so the ball cannot fall in
+  sketch guide_plan on yz(4.5 mm) { guide = circle(d: ball_d + ball_play, center: [0, ball_z]) }
+  ball_guide = cut(guide_plan, depth: 4.5 mm)
+
+  // Recess that lets the cover sit flush
+  sketch rabbet_plan on base.front { outline = rect(16 mm, 20.6 mm, center: [11 mm, 17.9 mm], corner: 2 mm) + rect(10.6 mm, 9 mm, center: [13.7 mm, 6.1 mm], corner: 2 mm) }
+  rabbet = cut(rabbet_plan, depth: 2 mm)
+
+  // Microswitch pocket, with room to solder the wires
+  sketch pocket_plan on base.front { recess = rect(12.9 mm, 13.8 mm, center: [10.35 mm, cz], corner: 0.8 mm) }
+  pocket = cut(pocket_plan, depth: 10.3 mm)
+
+  // Slots to move the microswitch towards or away from the ball, with the M2 nuts behind
+  sketch slots_plan on base.back {
+    below = slot(from: [-cx - adjust, cz - 3.25 mm], to: [-cx + adjust, cz - 3.25 mm], width: 2.3 mm)
+    upper = slot(from: [-cx - adjust, cz + 3.25 mm], to: [-cx + adjust, cz + 3.25 mm], width: 2.3 mm)
+  }
+  slots = cut(slots_plan, depth: 5 mm)
+  sketch nut_plan on base.back {
+    below = rect(4.7 mm + 2 * adjust, 4.2 mm, center: [-cx, cz - 3.25 mm])
+    upper = rect(4.7 mm + 2 * adjust, 4.2 mm, center: [-cx, cz + 3.25 mm])
+  }
+  nuts = cut(nut_plan, depth: 1.8 mm)
+
+  // Wire exit at the bottom
+  wires = hole(base.bottom, at: [15.3 mm, 1.8 mm], d: 4.4 mm, depth: 10 mm)
+
+  // M3 screws for the cover
+  cover_t = hole(rabbet.floor, at: [[11.8 mm, 4.6 mm], [12 mm, 25.4 mm]], d: 2.7 mm, depth: 4.8 mm)
+
+  frame print_bed = place(base.bottom, at: [0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame fittings = spin(place(origin: [ux * long, ux * long, merge_z + uz * long], z: [ux, ux, uz]), count: 4, about: z)
+  frame cover_f = place(origin: [11 mm, -5.3 mm, 17.9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame switch_f = place(origin: [cx, 0, cz], z: [0, 0, -1], x: [1, 0, 0])
+  frame ball_f = place(origin: [1.33 mm, 0, ball_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame fore_f = place(origin: [0, -screws / 2, 6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame aft_f = place(origin: [0, screws / 2, 6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame switch_a = place(origin: [cx, -2.9 mm, cz - 3.25 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame switch_b = place(origin: [cx, -2.9 mm, cz + 3.25 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut_a = place(origin: [cx, 5.5 mm, cz - 3.25 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame nut_b = place(origin: [cx, 5.5 mm, cz + 3.25 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

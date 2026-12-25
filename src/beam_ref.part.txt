@@ -1,0 +1,17 @@
+partdown 3
+part "Ender X beam" {
+  material "6061-T6"
+  color "#3a3b3d"
+  bought
+  designation ""
+  // rough: simplified slots; the right end and the section come from the STEP model
+  param long: length = 190 mm in 100..345 mm "Drawn length"
+  sketch section on yz(63.8 mm - long) {
+    outer = rect(20 mm, 20 mm, corner: 1.5 mm)
+    grooves = spin(rect(6.2 mm, 6.1 mm, center: [0, 7.2 mm]), count: 4)
+    chamber = spin(rect(11 mm, 2.2 mm, center: [0, 6.9 mm]), count: 4)
+    outline = outer - grooves - chamber
+  }
+  beam = extrude(section, long)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

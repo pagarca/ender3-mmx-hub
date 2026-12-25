@@ -1,0 +1,10 @@
+partdown 3
+part "M4 T-nut for 2020" {
+  material "1018 steel"
+  color "#a9adb1"
+  bought
+  designation "M4 T-nut for 2020 extrusion"
+  sketch plan_view on xy(-2.2 mm) { plan_view = rect(9.6 mm, 5.6 mm, corner: 1.5 mm) - circle(d: 3.95 mm) }
+  nut = extrude(plan_view, 3.5 mm, down: true)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

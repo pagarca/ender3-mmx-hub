@@ -1,0 +1,13 @@
+partdown 3
+part "Right roller plate" {
+  material "1018 steel"
+  color "#54575b"
+  bought
+  designation ""
+  // rough: simplified outline from the STEP model, with the M5 head that sticks out at the front
+  sketch plate_plan on xz(-13 mm) { plate = polygon([[-36 mm, 8 mm], [-33 mm, -10 mm], [48 mm, -46.3 mm], [62 mm, -46.3 mm], [69.9 mm, -40 mm], [69.9 mm, 39 mm], [62 mm, 45 mm], [50 mm, 45 mm], [8 mm, 10 mm]], corner: 3 mm) }
+  plate = extrude(plate_plan, 3 mm)
+  sketch head_plan on xz(-10 mm) { head = circle(d: 9.5 mm, center: [57.2 mm, -35.5 mm]) }
+  head = extrude(head_plan, 2.8 mm)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

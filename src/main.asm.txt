@@ -1,0 +1,106 @@
+partdown 3
+assembly "4-to-1 hub and purge station for MMX" {
+  // rough: sizes from the Ender STEP model with its stock nozzle; measure them again with another hotend
+  param nozzle_drop: length = 24.25 mm in 21.25..27.25 mm "Drop: from the X beam's bottom face to the nozzle tip"
+  param nozzle_offset: length = 16.85 mm in 10.5..23 mm "Offset: from the X beam's front face to the nozzle centre"
+  param z_lift: length = 16 mm in 15..30 mm "Z lift before deploying"
+  param hub_screws: length = 20 mm in 19..21 mm "Between the adapter's two screws"
+  let shaft_x = 42 mm
+  let reach = sqrt(shaft_x * shaft_x + (10 mm + nozzle_offset) * (10 mm + nozzle_offset))
+  let tip_z = -10 mm - nozzle_drop
+
+  // Reference: what the printer already has
+  use beam = part("beam_ref.part")
+  use plate = part("plate_ref.part")
+  use tensioner = part("beam_end_ref.part")
+  use bed = part("bed_ref.part")
+  use carriage = part("carriage_ref.part", drop: nozzle_drop)
+  use extruder = part("extruder_ref.part")
+  joint beam_j = fixed(world, beam.mid, same_way: true)
+  joint plate_j = fixed(beam.mid, plate.mid, same_way: true)
+  joint tensioner_j = fixed(beam.mid, tensioner.mid, same_way: true)
+  frame rail = place(origin: [0, -10 mm - nozzle_offset, 0], z: [1, 0, 0], x: [0, 1, 0])
+  joint carriage_x = prismatic(rail, carriage.guide, same_way: true, limit: -60 mm..0, at: 0)
+  frame bed_f = place(origin: [0, 0, tip_z], z: [0, 0, -1], x: [1, 0, 0])
+  joint bed_z = prismatic(bed_f, bed.upper, limit: 0..60 mm, at: z_lift)
+  joint extruder_j = fixed(carriage.extruder_f, extruder.foot, same_way: true)
+
+  // Filament hub with sensor, and lever adapter
+  use adapter = part("adapter.part", screws: hub_screws)
+  use hub = part("hub_body.part", screws: hub_screws)
+  use cover = part("sensor_cover.part")
+  use switch = part("switch.part")
+  use ball = part("ball.part")
+  use fittings = part("fitting.part", copies: 4)
+  use bushing = part("bushing.part", cover: adapter.cover_t)
+  joint adapter_j = fixed(extruder.mount, adapter.rest_f, same_way: true)
+  joint hub_j = fixed(adapter.foot, hub.foot, same_way: true)
+  joint cover_j = fixed(hub.cover_f, cover.rear_face, same_way: true)
+  joint switch_j = fixed(hub.switch_f, switch.mid, same_way: true)
+  joint ball_j = fixed(hub.ball_f, ball.mid, same_way: true)
+  joint fittings_j = fixed(hub.fittings, fittings.seat)
+  joint bushing_j = fixed(adapter.foot, bushing.foot, same_way: true)
+
+  // Purge and wipe station
+  use anchor = part("anchor.part")
+  use bracket = part("bracket.part")
+  use servo = part("servo.part")
+  use horn = part("horn.part")
+  use arm = part("arm.part", reach: reach)
+  use tray = part("tray.part")
+  use pad = part("pad.part")
+  use lip = part("lip.part")
+  use bin = part("bin.part")
+  joint anchor_j = fixed(beam.mid, anchor.zero, same_way: true)
+  // Height is set by sliding the bracket in the anchor's slots
+  joint height_adj = fixed(anchor.zero, bracket.zero, same_way: true, offset_a: place(origin: [0, 0, 24.25 mm - nozzle_drop], z: [0, 0, 1], x: [1, 0, 0]))
+  joint servo_j = fixed(bracket.shaft, servo.mid, same_way: true)
+  joint swing = revolute(bracket.shaft, arm.shaft, same_way: true, limit: -150..22.5 deg, at: -147.4 deg)
+  joint horn_j = fixed(arm.shaft, horn.mid, same_way: true)
+  joint tray_j = fixed(arm.tray_f, tray.shaft, same_way: true)
+  joint pad_j = fixed(tray.shaft, pad.mid, same_way: true)
+  joint lip_j = fixed(tray.shaft, lip.mid, same_way: true)
+  joint bin_j = fixed(bracket.zero, bin.zero, same_way: true)
+
+  // Hardware
+  use m3_hub = part("screw_m3.part", long: 10 mm, copies: 2)
+  use m3_height_adj = part("screw_m3.part", long: 8 mm, copies: 2)
+  use m3_reach = part("screw_m3.part", long: 10 mm, copies: 2)
+  use m3_cover = part("countersunk.part", tap: 3 mm, long: 6 mm, copies: 2)
+  use m4 = part("countersunk.part", tap: 4 mm, long: 10 mm)
+  use m2_switch = part("screw_m2.part", long: 10 mm, copies: 2)
+  use nuts_m2 = part("nut_m2.part", copies: 2)
+  use inserts = part("insert_m3.part", copies: 6)
+  use t_nut = part("t_nut.part")
+  joint t1 = fixed(hub.fore_f, m3_hub[0].seat)
+  joint t2 = fixed(hub.aft_f, m3_hub[1].seat)
+  joint t3 = fixed(anchor.height_adj_a, m3_height_adj[0].seat)
+  joint t4 = fixed(anchor.height_adj_b, m3_height_adj[1].seat)
+  joint t5 = fixed(arm.reach_a, m3_reach[0].seat)
+  joint t6 = fixed(arm.reach_b, m3_reach[1].seat)
+  joint t7 = fixed(cover.screw_a, m3_cover[0].seat)
+  joint t8 = fixed(cover.screw_b, m3_cover[1].seat)
+  joint t9 = fixed(anchor.m4_f, m4.seat)
+  joint t10 = fixed(hub.switch_a, m2_switch[0].seat)
+  joint t11 = fixed(hub.switch_b, m2_switch[1].seat)
+  joint t12 = fixed(hub.nut_a, nuts_m2[0].seat)
+  joint t13 = fixed(hub.nut_b, nuts_m2[1].seat)
+  joint i1 = fixed(adapter.insert_a, inserts[0].mouth)
+  joint i2 = fixed(adapter.insert_b, inserts[1].mouth)
+  joint i3 = fixed(bracket.insert_a, inserts[2].mouth)
+  joint i4 = fixed(bracket.insert_b, inserts[3].mouth)
+  joint i5 = fixed(tray.insert_a, inserts[4].mouth)
+  joint i6 = fixed(tray.insert_b, inserts[5].mouth)
+  frame nut_f = place(origin: [34.7 mm, -10 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  joint t14 = fixed(nut_f, t_nut.mid)
+  fit r1 = threaded(m3_cover, hub)
+  fit r2 = threaded(fittings, hub)
+  fit r3 = threaded(m4, t_nut)
+  fit r4 = pressed(lip, tray, by: 0.1 mm)
+  // The adapter's ribs squeeze the lever by this much
+  fit r5 = pinched(extruder, adapter, by: 0.2 mm)
+
+  pose deployed = [swing: -147.4 deg, carriage_x: 0]
+  pose wiping = [swing: -147.4 deg, carriage_x: -16 mm]
+  pose parked = [swing: 22.5 deg, carriage_x: -60 mm]
+}

@@ -1,0 +1,24 @@
+partdown 3
+part "Purge bin" {
+  material "PETG"
+  color "#e0692b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param deep: length = 40 mm in 25..42 mm "Bin depth"
+  param partition: length = 1.6 mm in 1.2..2.4 mm "Wall thickness"
+  param play: length = 0.25 mm in 0.15..0.4 mm "Clearance in the guide"
+  let upper = -58.5 mm
+  let der = 106.7 mm
+
+  sketch plan_view on xy(upper - deep) { plan_view = rect(53.7 mm, 52.5 mm, center: [79.85 mm, 19.75 mm], corner: 4 mm) }
+  block = extrude(plan_view, deep)
+  recess = shell(open: block.top, wall: partition)
+  // Thicker right wall that houses the hook, with a printable ramp underneath
+  sketch lug_plan on xz(-46 mm) { lug = polygon([[der, -60 mm], [der - 6 mm, -60 mm], [der - 6 mm, -80 mm], [der, -86 mm]]) }
+  lug = extrude(lug_plan, 52.5 mm)
+  // Groove for the hook: slides on from the front and stops against the front wall. Prints without supports
+  sketch guide_plan on xz(5 mm) { guide = polygon([[der + 1 mm, -61 mm + play * 1.4], [der - 3.2 mm - play, -65.2 mm + play * 1.4], [der - 3.2 mm - play, -75.4 mm], [der - 1.5 mm + play, -75.4 mm], [der - 1.5 mm + play, -71 mm - play], [der + 1 mm, -71 mm - play]]) }
+  guide = cut(guide_plan, depth: 52 mm)
+  frame zero = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(block.bottom, at: [80 mm, 20 mm])
+}

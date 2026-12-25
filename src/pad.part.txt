@@ -1,0 +1,11 @@
+partdown 3
+part "Silicone pad" {
+  material "Silicone" (density: 0.0012 g/mm3)
+  color "#f0ede6"
+  bought
+  designation "2 mm silicone sheet, cut to 16 x 20 mm"
+  param thick: length = 2 mm in 1.5..3 mm "Thickness"
+  sketch plan_view on xy(-44.5 mm) { plan_view = rect(16.2 mm, 19.6 mm, center: [48.8 mm, 0]) }
+  sheet = extrude(plan_view, thick, down: true)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

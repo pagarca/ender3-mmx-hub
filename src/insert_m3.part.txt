@@ -1,0 +1,11 @@
+partdown 3
+part "M3 insert" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "M3 heat-set insert, 4.5 mm outer x 3 mm"
+  // The printed hole is 4.2; it is drawn here as melted in, at that size
+  sketch plan_view on xy { plan_view = circle(d: 4.18 mm) - circle(d: 2.95 mm) }
+  insert = extrude(plan_view, 3 mm, down: true)
+  frame mouth = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "X belt tensioner" {
+  material "1018 steel"
+  color "#54575b"
+  bought
+  designation ""
+  // rough: simplified shapes; positions from the STEP model
+  sketch plate_plan on xz(10 mm) { plate = rect(46.7 mm, 20 mm, center: [66.2 mm, 0], corner: 3 mm) }
+  plate = extrude(plate_plan, 3 mm)
+  sketch shaft_plan on xz(-12.6 mm) { shaft = circle(d: 8 mm, center: [77.8 mm, 1 mm]) }
+  shaft = extrude(shaft_plan, 30 mm)
+  sketch pulley_plan on xz(-5.4 mm) { pulley = circle(d: 18 mm, center: [77.8 mm, 1 mm]) }
+  pulley = extrude(pulley_plan, 9.9 mm)
+  sketch head_plan on xz(13 mm) { heads = circle(d: 14 mm, center: [77.8 mm, 1 mm]) + circle(d: 7 mm, center: [48.8 mm, 0]) + circle(d: 7 mm, center: [61.8 mm, 0]) }
+  heads = extrude(head_plan, 4 mm)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 3
+part "Countersunk screw" {
+  material "304 stainless"
+  color "#c3c7cb"
+  bought
+  designation "ISO 10642 M{tap:mm} x {long:mm}"
+  param tap: length = 3 mm in 3..4 mm "Thread"
+  param long: length = 6 mm in 5..16 mm "Length"
+  sketch beam on xz { beam = polygon([[0, 0], [tap * 0.95, 0], [tap * 0.48, -tap * 0.5], [tap * 0.48, -long], [0, -long]]) }
+  screw = revolve(beam, axis: y)
+  sketch hexhead on xy { hexhead = ngon(6, across: tap * 0.65) }
+  recess = cut(hexhead, depth: tap * 0.4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

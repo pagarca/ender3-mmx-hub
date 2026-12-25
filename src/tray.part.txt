@@ -1,0 +1,38 @@
+partdown 3
+part "Purge tray" {
+  material "PETG"
+  color "#e0692b"
+  made by print(walls: 3, infill: 40, layer: 0.16 mm)
+  or made by print(walls: 3, infill: 40, layer: 0.16 mm), material "ABS"
+  or made by print(process: "SLS"), material "PA12"
+  param long: length = 20 mm in 16..24 mm "Tray length along the swing"
+  param silicone: length = 2 mm in 1.5..3 mm "Silicone sheet thickness"
+  param pinch: length = 0.1 mm in 0..0.3 mm "Press fit of the lip in its slot"
+  let deck = -44.5 mm
+  let low = deck - silicone - 2 mm
+
+  // Floor the silicone pad is glued to
+  sketch deck_plan on xy(low) { deck = rect(23.2 mm, long, center: [50.5 mm, 0], corner: 1.5 mm) }
+  deck_p = extrude(deck_plan, 2 mm)
+  // Foot that sits on the arm's paddle, with the inserts underneath
+  sketch foot_plan on xy(low) { foot = rect(12.5 mm, 17 mm, center: [36.75 mm, 0], corner: 2 mm) }
+  foot = extrude(foot_plan, 2 mm)
+  sketch lug_plan on xy(low) { lug = polygon([[31 mm, -8 mm], [40 mm, -8.5 mm], [40 mm, 8.5 mm], [31 mm, 8 mm]], corner: 1.5 mm) }
+  lug = extrude(lug_plan, 7 mm)
+  // Inner wall: holds the purge back on the shaft side
+  sketch partition_plan on xy(low) { partition = rect(1.6 mm, long, center: [39.7 mm, 0], corner: 0.4 mm) }
+  partition = extrude(partition_plan, 12.5 mm)
+  partition_rest = chamfer(edges(lug.end, partition, concave), 2 mm)
+  // Clamp for the silicone lip, on the outer side
+  sketch clamp_plan on xy(low) {
+    inner = rect(1.4 mm, long, center: [57.8 mm, 0], corner: 0.4 mm)
+    outer = rect(1.6 mm, long, center: [58.5 mm + silicone - pinch + 0.8 mm, 0], corner: 0.4 mm)
+  }
+  clamp = extrude(clamp_plan, 7 mm)
+  inserts = hole(foot.bottom, at: [[35.25 mm, 4.6 mm], [35.25 mm, -4.6 mm]], d: 4.2 mm, depth: 6 mm)
+
+  frame shaft = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(foot.bottom, at: [0, 0])
+  frame insert_a = place(origin: [35.25 mm, 4.6 mm, low], z: [0, 0, -1], x: [1, 0, 0])
+  frame insert_b = place(origin: [35.25 mm, -4.6 mm, low], z: [0, 0, -1], x: [1, 0, 0])
+}

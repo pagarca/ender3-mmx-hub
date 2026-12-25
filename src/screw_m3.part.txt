@@ -1,0 +1,16 @@
+partdown 3
+part "M3 button-head screw" {
+  material "304 stainless"
+  color "#c3c7cb"
+  bought
+  designation "ISO 7380 M3 x {long:mm}"
+  param long: length = 10 mm in 4..20 mm "Length"
+  sketch shank_s on xy { shank = circle(d: 2.9 mm) }
+  shank = extrude(shank_s, long, down: true)
+  sketch cab on xy { cab = circle(d: 5.7 mm) }
+  head = extrude(cab, 1.65 mm)
+  bevel = fillet(edges(head.end), 1 mm)
+  sketch hexhead on head.end { hexhead = ngon(6, across: 2 mm) }
+  recess = cut(hexhead, depth: 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

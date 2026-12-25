@@ -1,0 +1,11 @@
+partdown 3
+part "Edge of the bed" {
+  material "6061-T6"
+  color "#26282a"
+  bought
+  designation ""
+  // rough: only a cut-out of the right side; the full bed is 235 mm
+  sketch plan_view on xy { plan_view = rect(110 mm, 110 mm, center: [-55 mm, -25 mm], corner: [0, 0, 3 mm, 0]) }
+  bed = extrude(plan_view, 3.5 mm, down: true)
+  frame upper = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

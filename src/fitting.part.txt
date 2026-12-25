@@ -1,0 +1,19 @@
+partdown 3
+part "PC4-M6 fitting" {
+  material "360 brass"
+  color "#c7a24c"
+  bought
+  designation "PC4-M6 pass-through push fitting for 4 mm tube"
+  sketch tap_plan on xy { tap = circle(d: 5.2 mm) }
+  tap = extrude(tap_plan, 5.5 mm, down: true)
+  sketch hex_plan on xy { hex = ngon(6, across: 10 mm) }
+  hex = extrude(hex_plan, 4.5 mm)
+  sketch core_plan on hex.end { core = circle(d: 9 mm) }
+  core = extrude(core_plan, 3.5 mm)
+  sketch ring_plan on core.end { ring = circle(d: 7.6 mm) }
+  ring = extrude(ring_plan, 2.2 mm)
+  paso = hole(ring.end, at: [0, 0], d: 4.1 mm)
+  color core "#2f6fb0"
+  color ring "#2f6fb0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

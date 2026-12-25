@@ -1,0 +1,58 @@
+partdown 3
+part "Servo bracket and scraper" {
+  material "PETG"
+  color "#8f887e"
+  made by print(walls: 4, infill: 35)
+  or made by print(process: "SLS"), material "PA12"
+  // All heights are measured from the centre of the X beam, with the nozzle tip at z = -34.25
+  param shaft_x: length = 42 mm in 40..44 mm "Servo shaft, from the edge of the bed"
+  param servo_l: length = 22.8 mm in 22..23.5 mm "Servo case length"
+  param servo_w: length = 12.2 mm in 11.8..12.8 mm "Servo case width"
+  param servo_holes: length = 27.8 mm in 27..29 mm "Between the ear holes"
+  param scraper_gap: length = 0.6 mm in 0.3..1.2 mm "Gap between the scraper and the silicone"
+  param insert_d: length = 4.2 mm in 3.9..4.8 mm "Hole for the M3 insert"
+  let deck = -44.5 mm
+  let sx = shaft_x - 5.95 mm + servo_l / 2
+  let post_x = shaft_x + 65 mm
+
+  // Servo cradle, roof and post in one profile, printed lying on its back face
+  sketch beam_plan on xz(-9 mm) {
+    cradle = rect(37.5 mm, 16.4 mm, center: [45.75 mm, -25.7 mm], corner: 1.5 mm)
+    roof = rect(post_x + 5 mm - 60 mm, 6 mm, center: [(post_x + 65 mm) / 2, -20.5 mm], corner: 1.5 mm)
+    post = rect(5 mm, 58.5 mm, center: [post_x + 2.5 mm, -46.75 mm], corner: 1.5 mm)
+    gusset_i = polygon([[63 mm, -22 mm], [76 mm, -22 mm], [63 mm, -32 mm]])
+    gusset_d = polygon([[post_x + 1 mm, -22 mm], [post_x - 7 mm, -22 mm], [post_x + 1 mm, -30 mm]])
+    outline = cradle + roof + post + gusset_i + gusset_d
+  }
+  core = extrude(beam_plan, 15 mm)
+  // Seating area against the anchor
+  sketch rest_plan on xz(-9 mm) { rest = rect(37.5 mm, 16.4 mm, center: [45.75 mm, -25.7 mm], corner: 1.5 mm) }
+  rest = extrude(rest_plan, 19 mm)
+
+  // Scraper: passes between the tray walls and pushes the purge into the bin
+  sketch scraper_plan on xz(-9 mm) { leaf = rect(13.9 mm, -22 mm - deck - scraper_gap, center: [shaft_x + 48.75 mm, (-22 mm + deck + scraper_gap) / 2]) }
+  scraper = extrude(scraper_plan, 3 mm)
+
+  // Hook the bin hangs from: the 45 degree roof carries the weight and the catch below keeps it from slipping off
+  sketch guide_plan on xz(-9 mm) { guide = polygon([[post_x + 0.5 mm, -62 mm], [post_x, -62 mm], [post_x - 3.5 mm, -65.5 mm], [post_x - 3.5 mm, -75 mm], [post_x - 1.8 mm, -75 mm], [post_x - 1.8 mm, -71 mm], [post_x + 0.5 mm, -71 mm]]) }
+  guide = extrude(guide_plan, 14 mm)
+
+  // Servo pocket: it goes in from below and is screwed through the ears
+  sketch case_plan on xy(-10 mm) { case = rect(servo_l + 0.5 mm, servo_w + 0.5 mm, center: [sx, 0], corner: 0.6 mm) }
+  case = cut(case_plan)
+  wire = cut(along: [[45 mm, 0, -21.5 mm], [20 mm, 0, -21.5 mm]], d: 5.5 mm)
+  ears = hole(rest.bottom, at: [[sx - servo_holes / 2, 0], [sx + servo_holes / 2, 0]], d: 1.7 mm, depth: 10 mm)
+  inserts = hole(rest.end, at: [[31 mm, -25.5 mm], [38.6 mm, -25.5 mm]], d: insert_d, depth: 3.7 mm)
+
+  // Clearance for the M5 roller head on the right plate
+  sketch recess_plan on xz(-6 mm) { recess = rect(13.5 mm, 14 mm, center: [56.25 mm, -34.5 mm]) }
+  recess = cut(recess_plan, depth: 3.5 mm)
+
+  frame zero = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft = place(origin: [shaft_x, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(core.start, at: [0, 0])
+  frame insert_a = place(origin: [31 mm, -10 mm, -25.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame insert_b = place(origin: [38.6 mm, -10 mm, -25.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ear_a = place(origin: [sx - servo_holes / 2, 0, -36.4 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame ear_b = place(origin: [sx + servo_holes / 2, 0, -36.4 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

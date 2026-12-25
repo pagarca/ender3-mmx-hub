@@ -1,0 +1,12 @@
+partdown 3
+part "Silicone lip" {
+  material "Silicone" (density: 0.0012 g/mm3)
+  color "#f0ede6"
+  bought
+  designation "2 mm silicone sheet, cut to 20 x 13 mm"
+  // Its top edge sits half a millimetre above the nozzle tip
+  param overlap: length = 0.5 mm in 0.2..1.2 mm "How much it overlaps the nozzle"
+  sketch plan_view on xy(-46.5 mm) { plan_view = rect(1.9 mm, 20 mm, center: [59.5 mm, 0]) }
+  sheet = extrude(plan_view, 12.25 mm + overlap)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

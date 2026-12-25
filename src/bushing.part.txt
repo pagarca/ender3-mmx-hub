@@ -1,0 +1,25 @@
+partdown 3
+part "Guide bushing" {
+  material "PETG"
+  color "#ece7dc"
+  // why: a separate part so it prints upright, which keeps its channel round with no layers across it
+  made by print(walls: 4, infill: 100, layer: 0.12 mm)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  param cover: length = 7 mm in 5..9 mm "Thickness of the adapter's top plate"
+  param channel_d: length = 3.1 mm in 2.8..3.3 mm "Channel"
+  param outer_d: length = 6.1 mm in 5.6..6.4 mm "Outer diameter"
+  param tip_h: length = 0.4 mm in 0.2..0.7 mm "How far it enters the lever's mouth"
+  // Body; sits a tenth below the top plate so it does not lift the hub
+  sketch core_plan on xy(-0.1 mm) { core = circle(d: outer_d) }
+  core = extrude(core_plan, cover - 0.2 mm, down: true)
+  // why: the tip enters the lever's countersunk mouth; it centres the channel and stops the adapter from sliding off
+  sketch tip_plan on core.end { tip = circle(d: 4.6 mm) }
+  tip = extrude(tip_plan, tip_h + 0.1 mm)
+  tip_rim = chamfer(edges(tip.end, tip.sides), tip_h)
+  // Channel with both mouths countersunk, so the filament tip does not catch on the way up or down
+  channel = hole(core.start, at: [0, 0], d: channel_d)
+  mouth = chamfer(edges(channel.wall, core.start), 0.8 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(core.start, at: [0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Steel ball" {
+  material "1018 steel"
+  color "#d4d8dc"
+  bought
+  designation "4 mm steel ball"
+  sketch half on xz { half = path([0, -2 mm], arc([0, 2 mm], through: [2 mm, 0])) }
+  ball = revolve(half, axis: y)
+  frame mid = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

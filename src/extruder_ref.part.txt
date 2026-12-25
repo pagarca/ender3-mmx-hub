@@ -1,0 +1,63 @@
+partdown 3
+part "Extruder, motor and bracket" {
+  material "6061-T6"
+  color "#b8322b"
+  bought
+  designation ""
+  // Simplified from the CAD of the real assembly. Origin: filament, on the old adapter's seating face; z is vertical
+  param tilt: angle = 5.25 deg in 0..12 deg "Lever tilt with filament loaded"
+  let s = sin(tilt)
+  let c = cos(tilt)
+  let r = 5 mm
+  frame pal_a = place(origin: [-2.85 mm, 0, 0], z: [1, 0, 0], x: [0, c, s])
+  frame pal_b = place(origin: [-14.2 mm, 0, 0], z: [1, 0, 0], x: [0, c, s])
+  // Front block of the lever, the one the adapter grips
+  sketch block_plan on pal_a { block = polygon([[-11.32 mm, -4.5 mm], [2.66 mm, -4.5 mm], [6.82 mm, -12.27 mm], [-3.83 mm, -28.24 mm], [-7.15 mm, -28.24 mm], [-16.32 mm, -14.5 mm], [-16.32 mm, -9.5 mm]]) + circle(r: r, center: [-11.32 mm, -9.5 mm]) + circle(r: r, center: [2.66 mm, -9.5 mm]) }
+  block = extrude(block_plan, 9 mm)
+  // Rest of the lever, with the handle
+  sketch handle_plan on pal_b { handle = polygon([[-11.32 mm, -4.5 mm], [16.68 mm, -4.5 mm], [23.9 mm, -6.4 mm], [36.5 mm, -6.7 mm], [39.68 mm, -9 mm], [39.68 mm, -11 mm], [36 mm, -14.5 mm], [-16.32 mm, -14.5 mm], [-16.32 mm, -9.5 mm]]) + circle(r: r, center: [-11.32 mm, -9.5 mm]) }
+  handle = extrude(handle_plan, 11.35 mm)
+  // 3 mm filament hole, with its mouth countersunk to 5
+  paso = cut(along: [[0, 3 mm * s, -3 mm * c], [0, 23 mm * s, -23 mm * c]], d: 3 mm)
+  sketch mouth_plan on place(origin: [0, 4.5 mm * s, -4.5 mm * c], z: [0, -s, c], x: [1, 0, 0]) { mouth = circle(d: 5 mm) }
+  mouth = cut(mouth_plan, depth: 1 mm, draft: 45 deg)
+  // Pivot screw, recessed in the lever
+  frame piv_f = place(origin: [6.15 mm, 0, 0], z: [1, 0, 0], x: [0, c, s])
+  sketch pivot_plan on piv_f { recess = circle(d: 8.2 mm, center: [-10.52 mm, -9.85 mm]) }
+  pivot = cut(pivot_plan, depth: 1.8 mm)
+  // Drive gears
+  sketch wheel_plan on place(origin: [-10.8 mm, 0, 0], z: [1, 0, 0], x: [0, c, s]) { loca = circle(d: 9.4 mm, center: [-5.49 mm, -25.33 mm]) + circle(d: 9.4 mm, center: [4 mm, -26.7 mm]) }
+  wheels = extrude(wheel_plan, 13.9 mm)
+  sketch shaft_plan on place(origin: [3 mm, 0, 0], z: [1, 0, 0], x: [0, c, s]) { shaft = circle(d: 5.5 mm, center: [-5.49 mm, -25.33 mm]) }
+  shaft = extrude(shaft_plan, 6.15 mm)
+  // Extruder body
+  sketch core_plan on yz(-18.2 mm) { core = rect(42 mm, 42 mm, center: [5.93 mm, -26.27 mm], corner: 4 mm) }
+  core = extrude(core_plan, 4 mm)
+  sketch plinth_plan on yz(-14.2 mm) { plinth = polygon([[-15 mm, -47.2 mm], [26.9 mm, -47.2 mm], [26.9 mm, -32.3 mm], [9 mm, -32.3 mm], [2 mm, -29.5 mm], [-5 mm, -32.3 mm], [-15 mm, -32.3 mm]], corner: 1 mm) }
+  plinth = extrude(plinth_plan, 11.6 mm)
+  sketch guide_plan on yz(-2.6 mm) { guide = polygon([[-4.9 mm, -47.2 mm], [8.7 mm, -47.2 mm], [8.7 mm, -32.5 mm], [2 mm, -29.5 mm], [-4.9 mm, -32.5 mm]], corner: 1 mm) }
+  guide = extrude(guide_plan, 8.4 mm)
+  sketch fitting_plan on xy(-59 mm) { fitting = circle(d: 10 mm, center: [-0.45 mm, 1.93 mm]) }
+  fitting = extrude(fitting_plan, 12 mm)
+  sketch spring_plan on xy(-33 mm) { spring = circle(d: 8 mm, center: [-8.2 mm, 21.5 mm]) }
+  spring = extrude(spring_plan, 21 mm)
+  // Motor and printed bracket
+  sketch motor_plan on yz(-21.2 mm) { motor = rect(42 mm, 42 mm, center: [5.93 mm, -26.27 mm], corner: 5 mm) }
+  motor = extrude(motor_plan, 40 mm, down: true)
+  sketch partition_plan on yz(-21.2 mm) { partition = rect(49 mm, 46 mm, center: [5.5 mm, -27.3 mm], corner: 1 mm) }
+  partition = extrude(partition_plan, 3 mm)
+  sketch ledge_plan on yz(-57 mm) { ledge = rect(49 mm, 2.7 mm, center: [5.5 mm, -48.65 mm]) + polygon([[15.2 mm, -48 mm], [21.3 mm, -48 mm], [21.3 mm, -70.4 mm], [15.2 mm, -70.4 mm]]) }
+  ledge = extrude(ledge_plan, 72.45 mm)
+  // Clearance for the carriage wheel spacers; two holes on the real part
+  sketch mounting_plan on xz(-15 mm) { mounting = slot(from: [-36.8 mm, -62.4 mm], to: [-36.8 mm, -80 mm], width: 8 mm) + slot(from: [3.3 mm, -62.4 mm], to: [3.3 mm, -80 mm], width: 8 mm) }
+  mounting = cut(mounting_plan, both: true, depth: 20 mm)
+  color motor "#2a2b2d"
+  color wheels "#8d9196"
+  color shaft "#c3c7cb"
+  color spring "#d9a53a"
+  color fitting "#c3c7cb"
+  color partition "#2f63b8"
+  color ledge "#2f63b8"
+  frame mount = place(origin: [0, 4.5 mm * s, -4.5 mm * c], z: [0, -s, c], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

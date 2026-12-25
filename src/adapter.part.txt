@@ -1,0 +1,100 @@
+partdown 3
+part "Extruder lever adapter" {
+  material "PETG"
+  color "#e0692b"
+  made by print(walls: 6, infill: 100, layer: 0.16 mm, supports: false)
+  or made by print(walls: 6, infill: 100, layer: 0.16 mm, supports: false), material "ABS"
+  or made by print(process: "SLS"), material "PA12"
+  // Origin: filament axis, on the flat face where the hub bolts on. +x points at whoever faces the lever
+  // Lever sizes taken from the CAD of the real assembly
+  param cover_t: length = 7 mm in 5..9 mm "Top plate thickness"
+  param front_t: length = 5.5 mm in 3..7 mm "Front plate thickness"
+  param finger_t: length = 9.5 mm in 6..11 mm "Left finger thickness; the right one is 2 mm thicker"
+  param wrap: length = 8 mm in 4..9 mm "How far the fingers run down the sloped edges"
+  param play: length = 0.1 mm in 0..0.3 mm "Clearance to the lever"
+  param squeeze: length = 0.1 mm in 0..0.3 mm "How hard the ribs squeeze"
+  param screws: length = 20 mm in 19..21 mm "Between the hub screws"
+  param insert_d: length = 4.2 mm in 3.9..4.8 mm "Hole for the M3 insert"
+  param bushing_d: length = 6.4 mm in 6.2..6.8 mm "Seat for the guide bushing"
+  param edge_left: length = 16.32 mm in 15..18 mm "From the filament to the lever's left edge"
+  param edge_right: length = 7.66 mm in 6.5..9 mm "From the filament to the right end of the front block"
+  param front_x: length = 6.15 mm in 5..7.5 mm "From the filament to the lever's front face"
+  param block_x: length = 2.85 mm in 2..4 mm "From the filament to the back of the front block"
+  param pivot_y: length = 10.52 mm in 9..12 mm "From the filament to the pivot centre"
+  param pivot_z: length = 5.35 mm in 4..7 mm "From the lever's top face to the pivot centre"
+  let r = 5 mm
+  let c = 56.3 deg
+  let zt = -cover_t
+  let rg = r + play
+  let yi = -edge_left + r
+  let yd = edge_right - r
+  let zc = zt - rg
+  // Where each sloped edge starts
+  let dy = yd + rg * sin(c)
+  let dz = zc - rg * cos(c)
+  let iy = -edge_left - play
+  let iz = zt - 10 mm - play
+  // Point along each edge (t), offset outwards from it (g)
+  let dyy = formula(t, g, is: dy - t * cos(c) + g * sin(c))
+  let dzz = formula(t, g, is: dz - t * sin(c) - g * cos(c))
+  let iyy = formula(t, g, is: iy + t * cos(c) - g * sin(c))
+  let izz = formula(t, g, is: iz - t * sin(c) - g * cos(c))
+  let outer_i = iy - finger_t
+  // why: the right one has no wall behind it, because the handle carries on there
+  let finger_d = finger_t + 2 mm
+  let outer_d = yd + rg + finger_d
+  let ti = -finger_t * (1 - sin(c)) / cos(c)
+  let short = 3.5 mm
+  let nook_d = 2.4 mm
+  let rear = -13.9 mm
+  let middle = 3.4 mm
+  let fore = front_x + front_t
+
+  // Flat top plate the hub bolts to; it rests fully on the lever
+  sketch cover_plan on yz(rear) { cover = polygon([[outer_i, 0], [15 mm, 0], [15 mm, zt], [yi, zt], [iy, zc], [iy, zt - 9.7 mm], [outer_i, zt - 9.7 mm]], corner: 0.6 mm) }
+  cover = extrude(cover_plan, fore - rear)
+  // why: two solid fingers grip the sloped edges of the front block; it slides on from the front and needs no screws
+  sketch fingers_plan on yz(-block_x + 0.1 mm) { fingers = polygon([[outer_i, 0], [outer_d, 0], [outer_d, zc], [dyy(0 mm, finger_d), dzz(0 mm, finger_d)], [dyy(short, finger_d), dzz(short, finger_d)], [dyy(short, 0 mm), dzz(short, 0 mm)], [iyy(wrap, 0 mm), izz(wrap, 0 mm)], [iyy(wrap, finger_t), izz(wrap, finger_t)], [outer_i, izz(ti, finger_t)]], corner: 0.6 mm) }
+  fingers = extrude(fingers_plan, fore + block_x - 0.1 mm)
+  // Gusset outside the lever: spreads the sideways pull of the left finger into the rear wall
+  sketch gusset_plan on xz(-iy) { gusset = polygon([[-block_x + 1 mm, zt - 5 mm], [-block_x + 1 mm, izz(ti, finger_t)], [-block_x - 1.5 mm, izz(ti, finger_t)], [rear, zt - 9.7 mm], [rear, zt - 5 mm]]) }
+  gusset = extrude(gusset_plan, iy - outer_i)
+  // why: there is room in front of the gear, so the right finger reaches lower there and holds better
+  sketch brace_plan on yz(middle) { brace = polygon([[outer_d, zc], [dyy(0 mm, finger_d), dzz(0 mm, finger_d)], [dyy(wrap, finger_d), dzz(wrap, finger_d)], [dyy(wrap, 0 mm), dzz(wrap, 0 mm)], [-1 mm, zt - 16 mm], [-9 mm, zt - 16 mm], [iyy(wrap, 0 mm), izz(wrap, 0 mm)], [-10 mm, zt - 2 mm], [8 mm, zt - 2 mm]], corner: 0.6 mm) }
+  brace = extrude(brace_plan, fore - middle)
+
+  // why: round groove in the corner between plate and fingers; a sharp corner concentrated the stress and split there
+  let nook_x = front_x - 0.2 mm
+  nook_i = cut(along: [[nook_x, iy, zt - 3 mm], [nook_x, iy, iz], [nook_x, iyy(wrap + 6 mm, 0 mm), izz(wrap + 6 mm, 0 mm)]], d: nook_d, bend: 2 mm)
+  nook_d1 = cut(along: [[nook_x, dy, dz], [nook_x, dyy(wrap + 6 mm, 0 mm), dzz(wrap + 6 mm, 0 mm)]], d: nook_d)
+
+  // Recess shaped like the lever's front block
+  sketch block_plan on yz(front_x) { block = polygon([[yi, zt], [yd, zt], [dy, dz], [dyy(18 mm, 0 mm), dzz(18 mm, 0 mm)], [iyy(18 mm, 0 mm), izz(18 mm, 0 mm)], [iy, iz], [iy, zc]]) + circle(r: rg, center: [yi, zc]) + circle(r: rg, center: [yd, zc]) }
+  block = cut(block_plan, depth: block_x + front_x)
+  // Recess for the rest of the lever, which carries on to the handle
+  sketch handle_plan on yz(-block_x) { handle = polygon([[yi, zt], [40 mm, zt], [40 mm, -60 mm], [iy, -60 mm], [iy, zc]]) + circle(r: rg, center: [yi, zc]) }
+  handle = cut(handle_plan, depth: 1 mm - rear - block_x)
+
+  // Bevelled lead-in edges, so it slides over the lever without scraping
+  lead_in = chamfer(edges(fingers.start, block.walls, convex), 0.8 mm)
+
+  // Ribs that take up the play, with a lead-in ramp at the back
+  let rib = formula(t, h, is: polygon([[iyy(t, 0.6 mm), izz(t, 0.6 mm)], [iyy(t, -h), izz(t, -h)], [iyy(t + 1.2 mm, -h), izz(t + 1.2 mm, -h)], [iyy(t + 1.2 mm, 0.6 mm), izz(t + 1.2 mm, 0.6 mm)]]))
+  sketch rib_a on yz(-block_x + 0.3 mm) { rib = rib(5 mm, -0.3 mm) }
+  sketch rib_b on yz(-block_x + 2.5 mm) { rib = rib(5 mm, play + squeeze) }
+  rest_lead_in = loft([rib_a, rib_b])
+  rest = extrude(rib_b, block_x + front_x - 2.5 mm)
+
+  // Window to see and tighten the pivot screw
+  sketch window_plan on yz(fore) { window = circle(d: 8.6 mm, center: [-pivot_y, zt - pivot_z]) }
+  window = cut(window_plan, depth: front_t)
+  // Seat for the bushing that guides the filament and locks the adapter
+  paso = hole(cover.top, at: [0, 0], d: bushing_d, depth: cover_t)
+  inserts = hole(cover.top, at: [[0, screws / 2], [0, -screws / 2]], d: insert_d, depth: 5.5 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rest_f = place(origin: [0, 0, zt], z: [0, 0, 1], x: [1, 0, 0])
+  // why: with the top plate on the bed, the layers run along the fingers and do not split under a pull
+  frame print_bed = place(cover.top, at: [0, 0])
+  frame insert_a = place(origin: [0, screws / 2, -0.3 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_b = place(origin: [0, -screws / 2, -0.3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}
